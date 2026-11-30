@@ -1,4 +1,4 @@
-// ── CSV Parser ────────────────────────────────────────────────
+// CSV Parser
 function csvRowToArr(line) {
   const res = []; let cur = ''; let inQ = false;
   for (let i = 0; i < line.length; i++) {
@@ -28,7 +28,7 @@ function parseCSV(text) {
   return out;
 }
 
-// ── XLSX Parser ───────────────────────────────────────────────
+// XLSX Parser
 // Pure JS: parses ZIP structure, decompresses with DecompressionStream,
 // and parses XML with DOMParser. No external libraries required.
 async function parseXLSX(buf) {

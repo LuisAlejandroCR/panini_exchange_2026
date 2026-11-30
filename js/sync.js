@@ -1,4 +1,4 @@
-// ── Real-time sync (WebRTC / PeerJS) ─────────────────────────
+// Real-time sync (WebRTC / PeerJS)
 // Requires internet for the initial handshake only.
 // After that, data flows directly device-to-device (P2P).
 
@@ -8,7 +8,7 @@ const SK_SESSION    = 'px26-session'; // persists role+code across tab suspensio
 let _peer = null;
 let _conn = null;
 
-// ── Outbound broadcasts ───────────────────────────────────────
+// Outbound broadcasts
 function syncBroadcastStatus(id, status) {
   _send({ t: 's', id, st: status });
 }
@@ -26,7 +26,7 @@ function _send(msg) {
   if (_conn && _conn.open) _conn.send(msg);
 }
 
-// ── Inbound apply ─────────────────────────────────────────────
+// Inbound apply
 function _apply(msg) {
   if (msg.t === 'f') {
     if (msg.stickers && msg.stickers.length > 0) {
@@ -61,7 +61,6 @@ function _apply(msg) {
   }
 }
 
-// ── Host ──────────────────────────────────────────────────────
 function syncCreateSession() {
   if (stickers.length === 0) {
     _showError('Primero importa tu inventario. El otro dispositivo lo recibirá al conectarse.');
@@ -97,7 +96,6 @@ function _createHost(code) {
   });
 }
 
-// ── Guest ─────────────────────────────────────────────────────
 // Retries up to MAX_JOIN_ATTEMPTS if the host peer is not yet available.
 // This covers the window where User A is switching back to the app
 // and the host auto-reconnect hasn't completed yet.
@@ -143,7 +141,7 @@ function _retryOrFail(code, attempt, finalMsg) {
   }
 }
 
-// ── Auto-reconnect after mobile tab suspension ────────────────
+// Auto-reconnect after mobile tab suspension
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) return;           // tab going to background — nothing to do
   if (_conn && _conn.open) return;       // still connected — fine
@@ -160,7 +158,6 @@ function _getSavedSession() {
   try { return JSON.parse(localStorage.getItem(SK_SESSION)); } catch { return null; }
 }
 
-// ── Disconnect ────────────────────────────────────────────────
 function syncDisconnect() {
   localStorage.removeItem(SK_SESSION);
   if (_conn)  { try { _conn.close();   } catch {} _conn  = null; }
@@ -178,7 +175,6 @@ function _onDisconnect() {
   if (btn) btn.classList.remove('sync-active');
 }
 
-// ── Panel UI states ───────────────────────────────────────────
 function openSyncPanel() {
   // Hide "Crear sesión" when no inventory is loaded — device can only join as guest
   document.getElementById('sync-host-section').hidden = (stickers.length === 0);

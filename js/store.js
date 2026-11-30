@@ -1,13 +1,14 @@
-// ── Storage keys ─────────────────────────────────────────────
+// store.js: the sticker collection and its persistence — localStorage load/save,
+// column-alias normalisation for imported spreadsheets, and the shared bundle sets
+// that back a live negotiation.
+
 const SK = { data: 'panini_data', states: 'panini_states', bundle: 'panini_bundle' };
 
-// ── App state ─────────────────────────────────────────────────
 let stickers        = [];
 let stickerState    = {};        // { id: 'Available'|'Reserved'|'Sold' }
 let bundleSet       = new Set(); // local negotiation workspace
 let remoteBundleSet = new Set(); // stickers locked by the other device
 
-// ── Persistence ───────────────────────────────────────────────
 function saveState() {
   localStorage.setItem(SK.states, JSON.stringify(stickerState));
   localStorage.setItem(SK.bundle, JSON.stringify([...bundleSet]));
@@ -26,7 +27,6 @@ function clearStorage() {
   stickers = []; stickerState = {}; bundleSet = new Set();
 }
 
-// ── Column aliases ────────────────────────────────────────────
 // Accepts both English and Spanish column names
 const ALIASES = {
   id:           ['id', 'laminaid', 'sticker_id', 'card_id'],
@@ -74,7 +74,6 @@ function buildStickers(rows) {
   }).filter(s => s.sticker && (s.price_low > 0 || s.publish_low > 0));
 }
 
-// ── Status helpers ────────────────────────────────────────────
 const STATUS_CYCLE  = { Available: 'Reserved', Reserved: 'Available', Sold: 'Available' };
 const STATUS_LABELS = { Available: 'Disponible', Reserved: 'Reservado', Sold: 'Vendido' };
 const STATUS_CLASS  = { Available: 's-available', Reserved: 's-reserved', Sold: 's-sold' };
@@ -95,7 +94,6 @@ function markAsSold(id) {
   if (typeof syncBroadcastStatus === 'function') syncBroadcastStatus(id, 'Sold');
 }
 
-// ── Bundle helpers ────────────────────────────────────────────
 function toggleBundle(id) {
   if (getStatus(id) === 'Sold') return;
   if (remoteBundleSet.has(id) && !bundleSet.has(id)) return; // locked by another device
@@ -121,7 +119,7 @@ function reserveBundle() {
   if (typeof syncBroadcastLock === 'function') syncBroadcastLock(); // release locks
 }
 
-// ── Discount logic ────────────────────────────────────────────
+// Discount logic
 function getDiscount(n) {
   if (n >= 7) return 0.12;
   if (n >= 4) return 0.10;
@@ -142,11 +140,10 @@ function calcBundle() {
   return { items, count, sumPubLow, sumPubHigh, sumPriceLow, discount, offer, floored };
 }
 
-// ── Formatting ────────────────────────────────────────────────
 const fmtFull  = n => '$' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 const fmtShort = n => (n >= 1000) ? '$' + Math.round(n / 1000) + 'K' : '$' + (n || 0);
 
-// ── Category badge class ──────────────────────────────────────
+// Category badge class
 function catClass(cat) {
   const c = (cat || '').toLowerCase();
   if (c.includes('jugador') || c.includes('player'))   return 'cat-jugador';

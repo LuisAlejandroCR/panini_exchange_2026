@@ -1,4 +1,6 @@
-// ── Navigation ────────────────────────────────────────────────
+// main.js: app entry point — tab switching, the CSV/XLSX import flow with its drop
+// zone, the template download and the reset action.
+
 function switchTab(name) {
   document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -20,7 +22,6 @@ function confirmReset() {
   document.getElementById('import-screen').hidden = false;
 }
 
-// ── File import ───────────────────────────────────────────────
 async function importFile(file) {
   const errEl = document.getElementById('import-error');
   errEl.style.display = 'none';
@@ -70,7 +71,6 @@ async function importFile(file) {
   }
 }
 
-// ── Drop zone ─────────────────────────────────────────────────
 function resetDropZone() {
   document.getElementById('drop-zone').innerHTML = `
     <input type="file" id="file-input" accept=".csv,.xlsx,.xls">
@@ -95,7 +95,7 @@ function wireDropZone() {
   });
 }
 
-// ── Template download (2-tab Excel) ──────────────────────────
+// Template download (2-tab Excel)
 function downloadTemplate() {
   const instrRows = [
     ['PANINI EXCHANGE 2026 — Plantilla de inventario'],
@@ -133,7 +133,6 @@ function downloadTemplate() {
   XLSX.writeFile(wb, 'panini_exchange_template.xlsx');
 }
 
-// ── Export current state ──────────────────────────────────────
 function exportCurrentState() {
   if (stickers.length === 0) return;
   const headers = 'id,sticker,category,price_low,price_high,publish_low,publish_high,status,quantity,condition,notes';
@@ -161,7 +160,7 @@ function exportCurrentState() {
   URL.revokeObjectURL(url);
 }
 
-// ── Demo tour ─────────────────────────────────────────────────
+// Demo tour
 const TOUR_TOTAL = 5;
 let _tourStep = 1;
 
@@ -197,7 +196,7 @@ function _tourRenderDots() {
   }
 }
 
-// ── Deep-link join (?join=CODE) ───────────────────────────────
+// Deep-link join (?join=CODE)
 function _checkJoinParam() {
   const code = new URLSearchParams(location.search).get('join');
   if (!code || code.length < 6) return;
@@ -206,7 +205,7 @@ function _checkJoinParam() {
   syncJoinSession(code);
 }
 
-// ── Init ──────────────────────────────────────────────────────
+// Init
 loadStorage();
 wireDropZone();
 if (stickers.length > 0) launchApp();

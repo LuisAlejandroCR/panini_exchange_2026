@@ -1,10 +1,10 @@
-// ── Filter state ──────────────────────────────────────────────
+// views.js: renders the inventory — builds and refreshes sticker cards, applying the
+// filter, search and the lock state a card gets while the other device holds it.
+
 let activeFilter = 'all';
 let searchQuery  = '';
 
-// ══════════════════════════════════════════════════════════════
 // INVENTORY VIEW
-// ══════════════════════════════════════════════════════════════
 function renderInventory() {
   const list = document.getElementById('sticker-list');
   list.querySelectorAll('.sticker-card').forEach(c => c.remove());
@@ -99,9 +99,7 @@ function refreshChipCounts() {
   document.querySelector('[data-filter="Sold"]').textContent      = `Vendido (${counts.Sold})`;
 }
 
-// ══════════════════════════════════════════════════════════════
 // BUNDLE VIEW
-// ══════════════════════════════════════════════════════════════
 function refreshBundleUI() {
   const count = bundleSet.size;
   const badge = document.getElementById('bundle-badge');
@@ -127,7 +125,6 @@ function refreshBundleUI() {
     list.appendChild(el);
   }
 
-  // Summary
   document.getElementById('sum-count').textContent =
     `${count} lámina${count !== 1 ? 's' : ''}`;
   document.getElementById('discount-pill').textContent =
@@ -147,9 +144,7 @@ function refreshBundleUI() {
   document.getElementById('floor-warning').classList.toggle('show', floored);
 }
 
-// ══════════════════════════════════════════════════════════════
 // EVENT HANDLERS (called from inline onclick)
-// ══════════════════════════════════════════════════════════════
 function onCycleStatus(id) {
   cycleStatus(id);
   refreshCard(id);
